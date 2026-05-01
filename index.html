@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Couple Portfolio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    @keyframes rgb-glow {
+      0% { box-shadow: 0 0 20px #ff1493, 0 0 40px #00bfff; }
+      25% { box-shadow: 0 0 30px #ff1493, 0 0 50px #00bfff; }
+      50% { box-shadow: 0 0 20px #00bfff, 0 0 40px #ff1493; }
+      75% { box-shadow: 0 0 30px #00bfff, 0 0 50px #ff1493; }
+      100% { box-shadow: 0 0 20px #ff1493, 0 0 40px #00bfff; }
+    }
+    @keyframes float-gentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .rgb-light { animation: rgb-glow 3s ease-in-out infinite; }
+    .float-animation { animation: float-gentle 4s ease-in-out infinite; }
+    .pulse-animation { animation: pulse-soft 2s ease-in-out infinite; }
+    .slide-animation { animation: slide-in 0.8s ease-out; }
+    .fade-up-animation { animation: fade-in-up 0.8s ease-out forwards; opacity: 0; }
+    .delay-1 { animation-delay: 0.2s; }
+    .delay-2 { animation-delay: 0.4s; }
+    .delay-3 { animation-delay: 0.6s; }
+    body { background: linear-gradient(135deg, #0a0e27 0%, #1a0033 50%, #0a0e27 100%); min-height: 100%; }
+    .glass-card { background: rgba(255, 20, 147, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 20, 147, 0.1); }
+    .glass-card:hover { background: rgba(255, 20, 147, 0.1); border: 1px solid rgba(255, 20, 147, 0.2); }
+    .profile-circle { width: 200px; height: 200px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 80px; }
+    .social-btn { transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center; }
+    .social-btn:hover { transform: scale(1.2) rotate(-5deg); }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full"><!-- Photo/Video Modal -->
+  <div id="photoModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+   <div class="glass-card rounded-3xl p-8 max-w-md w-full max-h-96 overflow-y-auto">
+    <div class="flex items-center justify-between mb-6">
+     <h3 class="text-2xl font-bold text-white">Tambah Foto/Video</h3><button onclick="closePhotoModal()" class="px-4 py-2 hover:bg-pink-500/20 rounded-lg transition text-white font-semibold text-sm" title="Tutup"> Closed </button>
+    </div>
+    <div class="space-y-4">
+     <div><label class="block text-white font-semibold mb-2">Judul</label> <input type="text" id="photoTitle" placeholder="Nama foto/video" class="w-full px-4 py-2 rounded-lg bg-white/10 border border-pink-500/30 text-white placeholder-gray-400 focus:outline-none focus:border-pink-500">
+     </div>
+     <div><label class="block text-white font-semibold mb-2">URL Foto/Video</label> <input type="text" id="photoUrl" placeholder="https://contoh.com/foto.jpg" class="w-full px-4 py-2 rounded-lg bg-white/10 border border-pink-500/30 text-white placeholder-gray-400 focus:outline-none focus:border-pink-500">
+      <p class="text-gray-400 text-xs mt-2">💡 Gunakan link dari Google Drive, Instagram, YouTube, atau hosting gambar lainnya</p>
+     </div>
+     <div><label class="block text-white font-semibold mb-2">Deskripsi</label> <textarea id="photoDesc" placeholder="Cerita di balik foto/video ini..." class="w-full px-4 py-2 rounded-lg bg-white/10 border border-pink-500/30 text-white placeholder-gray-400 focus:outline-none focus:border-pink-500 h-20"></textarea>
+     </div><button onclick="addPhotoToGallery()" class="w-full py-3 bg-gradient-to-r from-pink-500 to-pink-600 rounded-lg text-white font-semibold hover:shadow-lg hover:shadow-pink-500/50 transition"> Tambah ke Galeri </button>
+    </div>
+   </div>
+  </div><!-- Floating RGB Lights -->
+  <div class="fixed top-10 left-5 w-48 h-48 rounded-full opacity-20 blur-3xl rgb-light" style="background: radial-gradient(circle, #ff1493, transparent);"></div>
+  <div class="fixed bottom-10 right-5 w-64 h-64 rounded-full opacity-20 blur-3xl rgb-light" style="background: radial-gradient(circle, #00bfff, transparent); animation-delay: 1.5s;"></div><!-- Navigation -->
+  <header class="relative z-20 backdrop-blur-md bg-black/30 border-b border-pink-500/20 sticky top-0">
+   <nav class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+     <div class="w-10 h-10 rounded-lg rgb-light flex items-center justify-center" style="background: linear-gradient(135deg, #ff1493, #00bfff);"><i data-lucide="heart" style="width:20px;height:20px;color:#fff;"></i>
+     </div><span id="couple-title" class="text-white font-bold text-xl">Love Story</span>
+    </div>
+    <div id="nav-tabs" class="flex gap-4 text-sm">
+     <button onclick="showPage('home')" class="nav-tab active px-4 py-2 rounded-lg transition" style="color: #ff1493;">Home</button> <button onclick="showPage('timeline')" class="nav-tab px-4 py-2 rounded-lg transition" style="color: #999;">Timeline</button> <button onclick="showPage('contact')" class="nav-tab px-4 py-2 rounded-lg transition" style="color: #999;">Contact</button>
+    </div>
+   </nav>
+  </header><!-- PAGE CONTAINER -->
+  <div id="page-container"><!-- HOME PAGE -->
+   <div id="page-home" class="page-content"><!-- Hero Section -->
+    <section class="relative z-10 min-h-96 flex flex-col items-center justify-center text-center px-6 py-24">
+     <div class="fade-up-animation delay-1">
+      <h1 class="text-5xl md:text-7xl font-black bg-gradient-to-r from-pink-400 via-blue-400 to-pink-400 bg-clip-text text-transparent mb-4">Kisah Cinta Kami</h1>
+     </div>
+     <p class="fade-up-animation delay-2 text-gray-300 text-lg md:text-xl max-w-2xl mt-4">Dua hati, satu cerita yang indah. Kenali kami lebih dekat dan ikuti petualangan kami bersama.</p>
+    </section><!-- About Section -->
+    <section id="about" class="relative z-10 max-w-6xl mx-auto px-6 py-16">
+     <h2 class="text-4xl font-bold text-center mb-16 text-white">Tentang Kami</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center"><!-- Person 1 -->
+      <div class="glass-card rounded-3xl p-8 text-center fade-up-animation delay-1">
+       <div class="profile-circle rgb-light mx-auto mb-6 bg-gradient-to-br from-pink-500 to-pink-600">
+        👨‍🦱
+       </div>
+       <h3 id="person1-name" class="text-3xl font-bold text-white mb-3">Dito Prasetyo</h3>
+       <p id="person1-bio" class="text-gray-300 mb-4 leading-relaxed"></p>
+       <div class="flex gap-2 justify-center text-sm text-gray-400"><span class="px-3 py-1 bg-pink-500/20 rounded-full"></span> <span class="px-3 py-1 bg-blue-500/20 rounded-full"></span>
+       </div>
+      </div><!-- Person 2 -->
+      <div class="glass-card rounded-3xl p-8 text-center fade-up-animation delay-2">
+       <div class="profile-circle rgb-light mx-auto mb-6 bg-gradient-to-br from-blue-500 to-blue-600">
+        👩‍🦱
+       </div>
+       <h3 id="person2-name" class="text-3xl font-bold text-white mb-3">Amanda Parahita</h3>
+       <p id="person2-bio" class="text-gray-300 mb-4 leading-relaxed"></p>
+       <div class="flex gap-2 justify-center text-sm text-gray-400"><span class="px-3 py-1 bg-pink-500/20 rounded-full"></span> <span class="px-3 py-1 bg-blue-500/20 rounded-full"></span>
+       </div>
+      </div>
+     </div>
+    </section><!-- Gallery Section -->
+    <section id="gallery" class="relative z-10 max-w-6xl mx-auto px-6 py-16">
+     <div class="flex items-center justify-between mb-16">
+      <h2 class="text-4xl font-bold text-white">Galeri Kami</h2><button onclick="openPhotoModal()" class="inline-flex gap-2 items-center px-4 py-2 bg-gradient-to-r from-pink-500 to-pink-600 rounded-lg text-white font-semibold hover:shadow-lg hover:shadow-pink-500/50 transition"> <i data-lucide="plus" style="width:20px;height:20px;"></i> Tambah Foto/Video </button>
+     </div>
+     <div id="gallery-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Gallery items will be added here -->
+     </div>
+    </section><!-- Social Media Section -->
+    <section id="social" class="relative z-10 max-w-4xl mx-auto px-6 py-16">
+     <h2 class="text-4xl font-bold text-center mb-8 text-white">Ikuti Kami</h2>
+     <p class="text-center text-gray-300 mb-12">Jangan lewatkan update terbaru kami di platform favorit Anda</p>
+     <div class="glass-card rounded-3xl p-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8"><!-- Person 1 Social -->
+       <div class="text-center fade-up-animation delay-1">
+        <h4 id="person1-social" class="text-2xl font-bold text-white mb-6">Dito</h4>
+        <div class="flex flex-col gap-4"><a id="person1-tiktok-link" href="https://www.tiktok.com/@nama_penguna12342" target="_blank" rel="noopener noreferrer" class="social-btn inline-flex gap-3 px-6 py-3 bg-gradient-to-r from-pink-500 to-pink-600 rounded-xl text-white font-semibold hover:shadow-lg hover:shadow-pink-500/50"> <i data-lucide="music" style="width:20px;height:20px;"></i> Follow TikTok </a>
+        </div>
+       </div><!-- Person 2 Social -->
+       <div class="text-center fade-up-animation delay-2">
+        <h4 id="person2-social" class="text-2xl font-bold text-white mb-6">Nama Dia</h4>
+        <div class="flex flex-col gap-4"><a id="person2-tiktok-link" href="https://www.tiktok.com/@amanda.parahita" target="_blank" rel="noopener noreferrer" class="social-btn inline-flex gap-3 px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl text-white font-semibold hover:shadow-lg hover:shadow-blue-500/50"> <i data-lucide="music" style="width:20px;height:20px;"></i> Follow TikTok </a>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- Download App Section -->
+    <section class="relative z-10 max-w-4xl mx-auto px-6 py-16">
+     <div class="glass-card rounded-3xl p-12 text-center fade-up-animation">
+      <h2 class="text-3xl font-bold text-white mb-4">Download Aplikasi Kami</h2>
+      <p class="text-gray-300 mb-8">Akses portofolio kami kapan saja melalui aplikasi mobile</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="#" class="inline-flex gap-2 items-center px-8 py-4 bg-black border border-pink-500/50 rounded-xl text-white font-semibold hover:bg-pink-500/10 transition"> <i data-lucide="download" style="width:20px;height:20px;"></i> Download Android </a> <a href="#" class="inline-flex gap-2 items-center px-8 py-4 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl text-white font-semibold hover:shadow-lg hover:shadow-blue-500/50 transition"> <i data-lucide="smartphone" style="width:20px;height:20px;"></i> iOS Coming Soon </a>
+      </div>
+     </div>
+    </section><!-- Footer -->
+    <footer class="relative z-10 border-t border-pink-500/20 mt-20 py-12 backdrop-blur-md bg-black/30">
+     <div class="max-w-6xl mx-auto px-6 text-center">
+      <p class="text-gray-400 text-sm">Made with <i data-lucide="heart" style="width:16px;height:16px;display:inline;color:#ff1493;"></i> by Our Love</p>
+      <p class="text-gray-500 text-xs mt-2">© 2024 Couple Portfolio. All rights reserved.</p>
+     </div>
+    </footer>
+   </div><!-- END HOME PAGE --> <!-- TIMELINE PAGE -->
+   <div id="page-timeline" class="page-content hidden">
+    <section class="relative z-10 max-w-4xl mx-auto px-6 py-16">
+     <div class="flex items-center gap-3 mb-12">
+      <button onclick="showPage('home')" class="p-2 hover:bg-pink-500/20 rounded-lg transition" title="Kembali"> <i data-lucide="arrow-left" style="width:24px;height:24px;color:#ff1493;"></i> </button>
+      <h2 class="text-4xl font-bold text-white">Timeline Cinta Kami</h2>
+     </div>
+     <div class="space-y-8">
+      <!-- Timeline Item 1 -->
+      <div class="glass-card rounded-2xl p-8 fade-up-animation delay-1 border-l-4" style="border-color: #ff1493;">
+       <div class="flex gap-6">
+        <div class="text-4xl">
+         💑
+        </div>
+        <div>
+         <h3 class="text-2xl font-bold text-white mb-2">Hari Pertama Bertemu</h3>
+         <p class="text-pink-400 font-semibold mb-3"></p>
+         <p class="text-gray-300">Pertemuan yang mengubah segalanya. Dari pandangan pertama, kami tahu ini adalah awal dari cerita indah.</p>
+        </div>
+       </div>
+      </div><!-- Timeline Item 2 -->
+      <div class="glass-card rounded-2xl p-8 fade-up-animation delay-2 border-l-4" style="border-color: #00bfff;">
+       <div class="flex gap-6">
+        <div class="text-4xl">
+         💍
+        </div>
+        <div>
+         <h3 class="text-2xl font-bold text-white mb-2">Resmi Bersama</h3>
+         <p class="text-blue-400 font-semibold mb-3"></p>
+         <p class="text-gray-300">Hari yang paling ditunggu-tunggu. Kami memutuskan untuk memulai petualangan ini bersama selamanya.</p>
+        </div>
+       </div>
+      </div><!-- Timeline Item 5 -->
+      <div class="glass-card rounded-2xl p-8 fade-up-animation delay-2 border-l-4" style="border-color: #ff1493;">
+       <div class="flex gap-6">
+        <div class="text-4xl">
+         🏡
+        </div>
+        <div>
+         <h3 class="text-2xl font-bold text-white mb-2">Membangun Rumah Bersama</h3>
+         <p class="text-pink-400 font-semibold mb-3"></p>
+         <p class="text-gray-300">Langkah besar menuju masa depan. Mulai membangun rumah dan mimpi bersama dengan penuh harapan.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+   </div><!-- END TIMELINE PAGE --> <!-- CONTACT PAGE -->
+   <div id="page-contact" class="page-content hidden">
+    <section class="relative z-10 max-w-4xl mx-auto px-6 py-16">
+     <div class="flex items-center gap-3 mb-12">
+      <button onclick="showPage('timeline')" class="p-2 hover:bg-pink-500/20 rounded-lg transition" title="Kembali"> <i data-lucide="arrow-left" style="width:24px;height:24px;color:#ff1493;"></i> </button>
+      <h2 class="text-4xl font-bold text-white">Hubungi Kami</h2>
+     </div><!-- Contact Info -->
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+      <!-- Person 1 Contact -->
+      <div class="glass-card rounded-2xl p-8 fade-up-animation delay-1">
+       <h3 id="contact-person1" class="text-2xl font-bold text-white mb-6">Dito</h3>
+       <div class="space-y-4">
+        <div class="flex items-center gap-4">
+         <div class="w-12 h-12 rounded-full rgb-light flex items-center justify-center" style="background: linear-gradient(135deg, #ff1493, #ff69b4);">
+          <i data-lucide="mail" style="width:20px;height:20px;color:#fff;"></i>
+         </div>
+         <div>
+          <p class="text-gray-400 text-sm"></p>
+          <p class="text-white font-semibold"></p>
+         </div>
+        </div>
+        <div class="flex items-center gap-4">
+         <div class="w-12 h-12 rounded-full rgb-light flex items-center justify-center" style="background: linear-gradient(135deg, #00bfff, #00d4ff);">
+          <i data-lucide="phone" style="width:20px;height:20px;color:#fff;"></i>
+         </div>
+         <div>
+          <p class="text-gray-400 text-sm">WhatsApp</p>
+          <p class="text-white font-semibold">+62 0838 5634 9980</p>
+         </div>
+        </div>
+       </div>
+       <div class="mt-6 flex gap-3">
+        <a id="contact-person1-tiktok" href="https://www.tiktok.com/@nama_penguna12342" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 bg-gradient-to-r from-pink-500 to-pink-600 rounded-lg text-white font-semibold hover:shadow-lg hover:shadow-pink-500/50 transition text-center flex items-center justify-center gap-2"> <i data-lucide="music" style="width:18px;height:18px;"></i> TikTok </a>
+       </div>
+      </div><!-- Person 2 Contact -->
+      <div class="glass-card rounded-2xl p-8 fade-up-animation delay-2">
+       <h3 id="contact-person2" class="text-2xl font-bold text-white mb-6">Amanda</h3>
+       <div class="space-y-4">
+        <div class="flex items-center gap-4">
+         <div class="w-12 h-12 rounded-full rgb-light flex items-center justify-center" style="background: linear-gradient(135deg, #ff1493, #ff69b4);">
+          <i data-lucide="mail" style="width:20px;height:20px;color:#fff;"></i>
+         </div>
+         <div>
+          <p class="text-gray-400 text-sm"></p>
+          <p class="text-white font-semibold"></p>
+         </div>
+        </div>
+        <div class="flex items-center gap-4">
+         <div class="w-12 h-12 rounded-full rgb-light flex items-center justify-center" style="background: linear-gradient(135deg, #00bfff, #00d4ff);">
+          <i data-lucide="phone" style="width:20px;height:20px;color:#fff;"></i>
+         </div>
+         <div>
+          <p class="text-gray-400 text-sm">WhatsApp</p>
+          <p class="text-white font-semibold">+62 0857 5730 3063</p>
+         </div>
+        </div>
+       </div>
+       <div class="mt-6 flex gap-3">
+        <a id="contact-person2-tiktok" href="https://www.tiktok.com/@Amanda.parahita" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg text-white font-semibold hover:shadow-lg hover:shadow-blue-500/50 transition text-center flex items-center justify-center gap-2"> <i data-lucide="music" style="width:18px;height:18px;"></i> TikTok </a>
+       </div>
+      </div>
+     </div><!-- Download Section -->
+     <div class="glass-card rounded-3xl p-12 text-center fade-up-animation">
+      <h3 class="text-2xl font-bold text-white mb-4">Download Aplikasi Mobile</h3>
+      <p class="text-gray-300 mb-8">Akses portofolio kami kapan saja dari smartphone Anda</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+       <a href="#" class="inline-flex gap-2 items-center px-8 py-4 bg-black border border-pink-500/50 rounded-xl text-white font-semibold hover:bg-pink-500/10 transition"> <i data-lucide="download" style="width:20px;height:20px;"></i> Android </a> <a href="#" class="inline-flex gap-2 items-center px-8 py-4 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl text-white font-semibold hover:shadow-lg hover:shadow-blue-500/50 transition"> <i data-lucide="smartphone" style="width:20px;height:20px;"></i> iOS </a>
+      </div>
+     </div>
+    </section>
+   </div><!-- END CONTACT PAGE -->
+  </div><!-- END PAGE CONTAINER --> <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-pink-500/20 mt-20 py-12 backdrop-blur-md bg-black/30">
+   <div class="max-w-6xl mx-auto px-6 text-center">
+    <p class="text-gray-400 text-sm">Made with <i data-lucide="heart" style="width:16px;height:16px;display:inline;color:#ff1493;"></i> by Our Love</p>
+    <p class="text-gray-500 text-xs mt-2">© 2024 Couple Portfolio. All rights reserved.</p>
+   </div>
+  </footer>
+  <script>
+  const defaultConfig = {
+    couple_title: "Love Story",
+    person1_name: "Dito Prasetyo",
+    person1_bio: "Seorang creative dan penuh semangat. Suka traveling dan menciptakan konten menarik.",
+    person1_tiktok: "nama_penguna12342",
+    person2_name: "Amanda Parahita",
+    person2_bio: "Passionate tentang fotografi dan storytelling. Menyukai petualangan dan kebersamaan.",
+    person2_tiktok: "amanda.parahita"
+  };
+
+  let galleryItems = JSON.parse(localStorage.getItem('galleryItems')) || [];
+
+  // Gallery Functions
+  function openPhotoModal() {
+    document.getElementById('photoModal').classList.remove('hidden');
+  }
+
+  function closePhotoModal() {
+    document.getElementById('photoModal').classList.add('hidden');
+    document.getElementById('photoTitle').value = '';
+    document.getElementById('photoUrl').value = '';
+    document.getElementById('photoDesc').value = '';
+  }
+
+  function addPhotoToGallery() {
+    const title = document.getElementById('photoTitle').value.trim();
+    const url = document.getElementById('photoUrl').value.trim();
+    const desc = document.getElementById('photoDesc').value.trim();
+
+    if (!title || !url) {
+      alert('Tolong isi judul dan URL foto/video');
+      return;
+    }
+
+    const newItem = {
+      id: Date.now(),
+      title: title,
+      url: url,
+      desc: desc
+    };
+
+    galleryItems.push(newItem);
+    localStorage.setItem('galleryItems', JSON.stringify(galleryItems));
+    renderGallery();
+    closePhotoModal();
+  }
+
+  function deleteGalleryItem(id) {
+    galleryItems = galleryItems.filter(item => item.id !== id);
+    localStorage.setItem('galleryItems', JSON.stringify(galleryItems));
+    renderGallery();
+  }
+
+  function renderGallery() {
+    const container = document.getElementById('gallery-container');
+    container.innerHTML = '';
+
+    if (galleryItems.length === 0) {
+      container.innerHTML = `
+        <div class="col-span-full text-center py-12">
+          <p class="text-gray-400 text-lg">Belum ada foto/video. Klik tombol "Tambah Foto/Video" untuk mulai!</p>
+        </div>
+      `;
+      return;
+    }
+
+    galleryItems.forEach((item, index) => {
+      const isVideo = item.url.includes('youtube.com') || item.url.includes('youtu.be');
+      const delay = (index % 3) + 1;
+      
+      let mediaHTML = '';
+      if (isVideo) {
+        // Extract YouTube video ID
+        let videoId = '';
+        if (item.url.includes('youtu.be/')) {
+          videoId = item.url.split('youtu.be/')[1];
+        } else if (item.url.includes('youtube.com/watch')) {
+          videoId = item.url.split('v=')[1];
+        }
+        mediaHTML = `<iframe width="100%" height="256" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="rounded-t-2xl"></iframe>`;
+      } else {
+        mediaHTML = `<img src="${item.url}" alt="${item.title}" loading="lazy" class="w-full h-64 object-cover rounded-t-2xl" onerror="this.style.background='linear-gradient(135deg, #ff1493, #00bfff)'; this.style.display='none';"/>`;
+      }
+
+      const card = document.createElement('div');
+      card.className = `glass-card rounded-2xl overflow-hidden group fade-up-animation delay-${delay}`;
+      card.innerHTML = `
+        <div class="w-full h-64 bg-gradient-to-br from-pink-500 to-pink-600 overflow-hidden">
+          ${mediaHTML}
+        </div>
+        <div class="p-4">
+          <h4 class="text-white font-semibold mb-1">${item.title}</h4>
+          <p class="text-gray-400 text-sm mb-4">${item.desc || 'Momen spesial kami'}</p>
+          <button onclick="deleteGalleryItem(${item.id})" class="w-full py-2 bg-red-500/20 hover:bg-red-500/40 text-red-400 rounded-lg transition font-semibold text-sm">
+            <i data-lucide="trash-2" style="width:16px;height:16px;display:inline;margin-right:6px;"></i> Hapus
+          </button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    lucide.createIcons();
+  }
+
+  // Page Navigation
+  function showPage(pageName) {
+    // Hide all pages
+    const allPages = document.querySelectorAll('.page-content');
+    allPages.forEach(page => page.classList.add('hidden'));
+
+    // Show selected page
+    const selectedPage = document.getElementById(`page-${pageName}`);
+    if (selectedPage) {
+      selectedPage.classList.remove('hidden');
+    }
+
+    // Update nav tabs
+    const navTabs = document.querySelectorAll('.nav-tab');
+    navTabs.forEach(tab => {
+      tab.classList.remove('active');
+      tab.style.color = '#999';
+    });
+
+    // Highlight active tab
+    const activeTab = event.target;
+    if (activeTab) {
+      activeTab.classList.add('active');
+      activeTab.style.color = '#ff1493';
+    }
+
+    // Scroll to top
+    document.getElementById('app').scrollTop = 0;
+  }
+
+  async function onConfigChange(config) {
+    document.getElementById('couple-title').textContent = config.couple_title || defaultConfig.couple_title;
+    document.getElementById('person1-name').textContent = config.person1_name || defaultConfig.person1_name;
+    document.getElementById('person1-bio').textContent = config.person1_bio || defaultConfig.person1_bio;
+    document.getElementById('person1-social').textContent = config.person1_name || defaultConfig.person1_name;
+    document.getElementById('person2-name').textContent = config.person2_name || defaultConfig.person2_name;
+    document.getElementById('person2-bio').textContent = config.person2_bio || defaultConfig.person2_bio;
+    document.getElementById('person2-social').textContent = config.person2_name || defaultConfig.person2_name;
+    document.getElementById('contact-person1').textContent = config.person1_name || defaultConfig.person1_name;
+    document.getElementById('contact-person2').textContent = config.person2_name || defaultConfig.person2_name;
+    
+    // Update social media links
+    const person1Tiktok = config.person1_tiktok || defaultConfig.person1_tiktok;
+    const person2Tiktok = config.person2_tiktok || defaultConfig.person2_tiktok;
+    
+    // Remove @ symbol for URLs
+    const cleanTiktok1 = person1Tiktok.replace('@', '');
+    const cleanTiktok2 = person2Tiktok.replace('@', '');
+    
+    document.getElementById('person1-tiktok-link').href = `https://www.tiktok.com/@${cleanTiktok1}`;
+    document.getElementById('person2-tiktok-link').href = `https://www.tiktok.com/@${cleanTiktok2}`;
+    document.getElementById('contact-person1-tiktok').href = `https://www.tiktok.com/@${cleanTiktok1}`;
+    document.getElementById('contact-person2-tiktok').href = `https://www.tiktok.com/@${cleanTiktok2}`;
+  }
+
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange,
+    mapToCapabilities: () => ({
+      recolorables: [],
+      borderables: [],
+      fontEditable: undefined,
+      fontSizeable: undefined
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ["couple_title", config.couple_title || defaultConfig.couple_title],
+      ["person1_name", config.person1_name || defaultConfig.person1_name],
+      ["person1_bio", config.person1_bio || defaultConfig.person1_bio],
+      ["person1_tiktok", config.person1_tiktok || defaultConfig.person1_tiktok],
+      ["person2_name", config.person2_name || defaultConfig.person2_name],
+      ["person2_bio", config.person2_bio || defaultConfig.person2_bio],
+      ["person2_tiktok", config.person2_tiktok || defaultConfig.person2_tiktok]
+    ])
+  });
+
+  // Initialize gallery on load
+  renderGallery();
+  lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f4f863fd61bc8b5',t:'MTc3NzY0NjI0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
